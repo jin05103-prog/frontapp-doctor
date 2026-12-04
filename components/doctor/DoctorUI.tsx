@@ -108,7 +108,7 @@ export function PageHeader({
           산모 목록으로
         </Link>
       )}
-      <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+      <div className="flex items-end justify-between gap-6">
         <div>
           <h1 className="text-[28px] font-bold tracking-tight text-[#1C3745]">
             {title}

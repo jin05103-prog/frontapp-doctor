@@ -108,7 +108,7 @@ export default function DirectoryOverview({
           기록 조회
         </Link>
       </nav>
-      <div className="mb-6 grid gap-5 sm:grid-cols-3">
+      <div className="mb-6 grid gap-5 grid-cols-3">
         {[
           {
             label:
@@ -145,7 +145,7 @@ export default function DirectoryOverview({
           </section>
         ))}
       </div>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+      <div className="grid items-start gap-6 grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
         <div className="space-y-6">
           <PatientSymptoms context={context} />
           <Card

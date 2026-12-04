@@ -78,7 +78,7 @@ export default function DoctorProfile() {
         <Badge>개인 의료진 계정</Badge>
       </section>
 
-      <div className="mt-6 grid items-stretch gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid items-stretch gap-6 grid-cols-2">
         <Card title="계정 정보" action={<Button variant="ghost" disabled title="계정 정보 수정은 준비 중입니다."><Pencil size={14} aria-hidden="true" />수정</Button>}>
           <ProfileRows rows={[
             ["이름", profile.name],

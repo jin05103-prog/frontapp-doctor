@@ -149,14 +149,14 @@ export default function ExamForm({ pregnancyId }: { pregnancyId: string }) {
       <PatientNavigation patient={patient} />
       <form
         onSubmit={submit}
-        className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_280px]"
+        className="grid items-start gap-6 grid-cols-[minmax(0,1fr)_280px]"
       >
         <div className="space-y-6">
           <Card
             title="새 검진 기록"
             description="검진 결과와 다음 방문 계획을 한 번에 남깁니다."
           >
-            <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
+            <fieldset disabled={busy} className="grid gap-5 grid-cols-2">
               <VisitDateField name="visit_date" label="검진일 *" kind="exam" defaultValue={todayKST()} />
               <Field label="검진명 *">
                 <input
@@ -228,7 +228,7 @@ export default function ExamForm({ pregnancyId }: { pregnancyId: string }) {
                 다음 검진 일정도 함께 등록하기
               </label>
               {includeAppointment && (
-                <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                <div className="mt-5 grid gap-5 grid-cols-2">
                   <VisitDateField name="scheduled_date" label="방문 날짜 *" kind="appointment" />
                   <VisitTimeField />
                   <Field label="방문 내용 *">

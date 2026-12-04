@@ -97,7 +97,7 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
             onSelect={setSelectedId}
           />
           {selected && schema ? (
-            <div className="mt-6 grid lg:grid-cols-[minmax(220px,0.7fr)_minmax(0,1.7fr)] items-start gap-5">
+            <div className="mt-6 grid grid-cols-[minmax(220px,0.7fr)_minmax(0,1.7fr)] items-start gap-5">
               <section className="rounded-2xl border border-[#E0E8EC] bg-white p-6">
                 <h2 className="font-semibold text-[#294451]">
                   선택한 검진 결과

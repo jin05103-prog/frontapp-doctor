@@ -100,7 +100,7 @@ export default function PatientDirectory() {
       <Card title="산모 검색">
         <form
           onSubmit={search}
-          className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-end"
+          className="grid gap-3 grid-cols-[minmax(0,1fr)_10rem_auto] items-end"
         >
           <Field label="산모 이름 또는 임신 ID">
             <input
@@ -194,7 +194,7 @@ export default function PatientDirectory() {
             <ul className="divide-y divide-[#E7EDF1]">
               {current.data.items.map((row) => (
                 <li key={row.pregnancy_id} className="py-6">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex items-start justify-between gap-4">
                     <div>
                       <h3 className="flex flex-wrap items-center gap-2 font-semibold">
                         {row.mother_name}
@@ -213,7 +213,7 @@ export default function PatientDirectory() {
                           </Badge>
                         )}
                       </h3>
-                      <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-3 text-sm lg:grid-cols-4">
+                      <dl className="mt-4 grid grid-cols-4 gap-x-8 gap-y-3 text-sm">
                         {[
                           [
                             "임신 주수",
@@ -243,7 +243,7 @@ export default function PatientDirectory() {
                         검진 기록 {row.record_count ?? 0}건
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+                    <div className="flex flex-wrap items-center gap-3 justify-end">
                       <Link
                         href={`/directory/${row.pregnancy_id}`}
                         className="rounded-xl border border-[#CBE2DF] px-5 py-3 text-sm font-semibold text-[#168B86] hover:bg-[#EDF7F5]"

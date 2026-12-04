@@ -19,7 +19,9 @@ export default function DoctorWorkspaceLayout({
         </main>
       }
     >
-      <DoctorAuthGate><DoctorShell>{children}</DoctorShell></DoctorAuthGate>
+      <DoctorAuthGate>
+        <DoctorShell>{children}</DoctorShell>
+      </DoctorAuthGate>
     </Suspense>
   );
 }

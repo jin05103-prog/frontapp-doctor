@@ -30,7 +30,7 @@ export default function Dashboard() {
           </LinkButton>
         }
       />
-      <div className="mb-7 grid gap-6 sm:grid-cols-2">
+      <div className="mb-7 grid gap-6 grid-cols-2">
         {[
           {
             label: "관리 중인 산모",
@@ -62,7 +62,7 @@ export default function Dashboard() {
           </section>
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 grid-cols-2">
         <Card
           title="담당 산모"
           action={

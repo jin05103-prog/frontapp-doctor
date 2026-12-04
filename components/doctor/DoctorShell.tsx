@@ -26,6 +26,8 @@ const links = [
   { label: "내 프로필", href: "/my", icon: Settings2 },
 ];
 
+const workspaceContent = "mx-auto max-w-[1680px] px-8";
+
 export default function DoctorShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { state, notify, loading, loadError, refreshConnections } = useDoctor();
@@ -105,8 +107,8 @@ export default function DoctorShell({ children }: { children: ReactNode }) {
     );
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[240px_minmax(0,1fr)] bg-[#F4F7F9] font-pretendard text-[#294451]">
-      <aside className="sticky top-0 hidden h-screen flex-col bg-[#122E3D] px-5 py-7 text-white lg:flex">
+    <div className="grid min-h-screen min-w-[1440px] grid-cols-[240px_minmax(0,1fr)] font-pretendard text-[#294451]">
+      <aside className="sticky top-0 flex h-screen flex-col bg-[#122E3D] px-5 py-7 text-white">
         <Link
           href="/dashboard"
           className="mb-12 flex items-center gap-2.5 px-3 text-[23px] font-bold tracking-wide"
@@ -181,48 +183,17 @@ export default function DoctorShell({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
-      <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#E6EDF0] bg-white/95 px-4 sm:px-8 backdrop-blur-sm">
-          <div className="flex items-center gap-2 text-xs text-[#9BAAB3]">
+      <div className="min-w-0 bg-[#F4F7F9]">
+        <header className="sticky top-0 z-30 border-b border-[#E6EDF0] bg-white">
+          <div className={`${workspaceContent} flex min-h-15 items-center gap-2 text-xs text-[#9BAAB3]`}>
             <span>NESTEP</span>
             <ChevronRight size={12} />
             <span>의료진 포털</span>
             <ChevronRight size={12} />
             <span className="font-medium text-[#58727F]">{title}</span>
           </div>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/my"
-              aria-label="내 프로필"
-              className="flex size-9 items-center justify-center rounded-full border border-[#DCE8E7] bg-[#F1F8F6] text-xs font-semibold text-[#468C7C]"
-            >
-              {state.profile.name.slice(0, 1)}
-            </Link>
-          </div>
         </header>
-        <nav
-          aria-label="작은 화면 의료진 메뉴"
-          className="flex gap-5 overflow-x-auto border-b border-[#E6EDF0] bg-white px-4 py-4 text-xs lg:hidden"
-        >
-          {links.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active === href ? "page" : undefined}
-              className={`shrink-0 ${active === href ? "font-semibold text-[#168B86]" : "text-[#63808C]"}`}
-            >
-              {label}
-            </Link>
-          ))}
-          <button
-            type="button"
-            onClick={logout}
-            className="shrink-0 text-[#63808C]"
-          >
-            로그아웃
-          </button>
-        </nav>
-        <main className="mx-auto px-4 pb-14 pt-8 sm:px-8">
+        <main className={`${workspaceContent} pb-14 pt-8`}>
           {loadError && (
             <div
               role="alert"

@@ -97,7 +97,7 @@ export function PatientSymptoms({ context }: { context: Context }) {
           등록된 증상 기록이 없습니다.
         </p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 grid-cols-2">
           {records.items.map((record) => (
             <article key={record.id} className="rounded-xl bg-[#F5F9FA] p-5">
               <time className="text-xs text-[#8297A2]">
@@ -158,7 +158,7 @@ export function PatientContacts({
       <p className="mb-5 text-xs text-[#8297A2]">
         산모와 연결된 보호자의 연락처입니다.
       </p>
-      <div className="grid gap-5 lg:grid-cols-[minmax(180px,1fr)_2fr]">
+      <div className="grid gap-5 grid-cols-[minmax(180px,1fr)_2fr]">
         <div>
           <h3 className="mb-2 text-xs text-[#8297A2]">산모</h3>
           <div className="flex items-center gap-3 rounded-xl border border-[#BDE1DC] bg-[#EFF8F6] p-4">
@@ -196,7 +196,7 @@ export function PatientContacts({
               연결된 보호자가 없습니다.
             </p>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-3 grid-cols-2">
               {guardians.map((guardian) => (
                 <li key={guardian.id} className="rounded-xl bg-[#F5F8FA] p-4">
                   <p className="text-sm font-semibold">{guardian.name}</p>

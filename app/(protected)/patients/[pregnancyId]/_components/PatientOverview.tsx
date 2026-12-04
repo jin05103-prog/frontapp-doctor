@@ -39,7 +39,7 @@ export default function PatientOverview({
   return (
     <>
       <PatientNavigation patient={patient} />
-      <div className="mb-6 grid gap-5 sm:grid-cols-3">
+      <div className="mb-6 grid gap-5 grid-cols-3">
         {[
           {
             label:
@@ -93,7 +93,7 @@ export default function PatientOverview({
           </button>
         </div>
       )}
-      <div className="grid xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)] items-start gap-6">
+      <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)] items-start gap-6">
         <div className="space-y-6">
           <PatientSymptoms context={context} />
           <Card
