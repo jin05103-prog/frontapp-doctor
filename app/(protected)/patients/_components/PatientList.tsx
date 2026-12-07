@@ -82,7 +82,7 @@ export default function PatientList() {
                 "출산 예정일",
                 ...(filter === "ended" ? ["종료일"] : []),
                 "임신 상태",
-                "상세",
+                "관리",
               ].map((label) => (
                 <th key={label} className="px-6 py-4 font-medium">
                   {label}
@@ -111,12 +111,23 @@ export default function PatientList() {
                   </Badge>
                 </td>
                 <td className="px-6">
-                  <Link
-                    href={`/patients/${patient.id}`}
-                    className="text-[#168B86]"
-                  >
-                    상세 보기 →
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <Link
+                      href={`/patients/${patient.id}`}
+                      className="text-[#168B86]"
+                    >
+                      상세 보기 →
+                    </Link>
+                    {patient.status === "active" && (
+                      <Link
+                        href={`/patients/${patient.id}/appointments?new=1`}
+                        className="font-semibold text-[#168B86] hover:underline"
+                        aria-label={`${patient.name} 방문 일정 등록`}
+                      >
+                        일정 등록
+                      </Link>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { todayAppointmentsApi } from "@/api/doctor/doctor-appointment.api";
-import { Badge, Card, EmptyState } from "@/components/doctor/DoctorUI";
+import { Badge, Card, EmptyState, LinkButton } from "@/components/doctor/DoctorUI";
 import { appointmentDate } from "@/lib/doctor-appointment";
 import type { TodayAppointments as TodayDTO } from "@/types/doctor/doctor-appointment.type";
 export default function TodayAppointments() {
@@ -31,7 +31,14 @@ export default function TodayAppointments() {
   return (
     <Card
       title="오늘의 방문 일정"
-      action={<Badge>{current?.data?.total ?? "—"}건</Badge>}
+      action={
+        <div className="flex items-center gap-3">
+          <Badge>{current?.data?.total ?? "—"}건</Badge>
+          <LinkButton href="/patients" secondary>
+            방문 일정 등록
+          </LinkButton>
+        </div>
+      }
     >
       {!current ? (
         <p role="status" className="py-8 text-sm text-[#8297A2]">
@@ -50,7 +57,7 @@ export default function TodayAppointments() {
       ) : current.data?.total === 0 ? (
         <EmptyState
           title="오늘 등록된 방문 일정이 없습니다"
-          description="담당 산모의 방문 일정에서 새 일정을 등록할 수 있습니다."
+          description="방문 일정 등록을 눌러 담당 산모를 선택하세요."
         />
       ) : (
         <>

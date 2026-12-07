@@ -2,7 +2,11 @@ import { Suspense } from "react";
 import type { DoctorPatientPageProps } from "@/types/doctor/doctor.type";
 import PatientAppointments from "./_components/PatientAppointments";
 export const instant = false;
-export default function Page(props: DoctorPatientPageProps) {
+type AppointmentPageProps = DoctorPatientPageProps & {
+  searchParams: Promise<{ new?: string | string[] }>;
+};
+
+export default function Page(props: AppointmentPageProps) {
   return (
     <Suspense
       fallback={
@@ -15,7 +19,14 @@ export default function Page(props: DoctorPatientPageProps) {
     </Suspense>
   );
 }
-async function Content({ params }: DoctorPatientPageProps) {
-  const { pregnancyId } = await params;
-  return <PatientAppointments pregnancyId={pregnancyId} />;
+async function Content({ params, searchParams }: AppointmentPageProps) {
+  const [{ pregnancyId }, query] = await Promise.all([params, searchParams]);
+  const startWithCreate = query.new === "1";
+  return (
+    <PatientAppointments
+      key={`${pregnancyId}:${startWithCreate}`}
+      pregnancyId={pregnancyId}
+      startWithCreate={startWithCreate}
+    />
+  );
 }

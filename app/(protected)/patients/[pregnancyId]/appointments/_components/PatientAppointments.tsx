@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useDoctor } from "@/components/doctor/DoctorProvider";
 import {
   PatientNavigation,
@@ -18,9 +19,12 @@ import AppointmentForm from "./AppointmentForm";
 
 export default function PatientAppointments({
   pregnancyId,
+  startWithCreate,
 }: {
   pregnancyId: string;
+  startWithCreate: boolean;
 }) {
+  const router = useRouter();
   const { state, notify } = useDoctor();
   const patient = findDoctorPatient(state, pregnancyId);
   const [scope, setScope] = useState<AppointmentScope>("upcoming");
@@ -31,11 +35,21 @@ export default function PatientAppointments({
     scope,
     page,
   );
-  const [editor, setEditor] = useState<DoctorAppointment | null | undefined>();
+  const [editor, setEditor] = useState<DoctorAppointment | null | undefined>(
+    startWithCreate ? null : undefined,
+  );
   const [confirm, setConfirm] = useState<number>();
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const readOnly = patient?.status === "ended" || Boolean(data?.read_only);
+  function closeEditor() {
+    setEditor(undefined);
+    if (startWithCreate) {
+      router.replace(`/patients/${pregnancyId}/appointments`, { scroll: false });
+    } else {
+      refresh();
+    }
+  }
   async function cancel(row: DoctorAppointment) {
     if (lock.current || readOnly) return;
     lock.current = true;
@@ -107,22 +121,18 @@ export default function PatientAppointments({
             새로 확인
           </Button>
         </div>
-        {editor !== undefined && (
+        {editor !== undefined && !readOnly && (
           <AppointmentForm
             key={editor?.id ?? "new"}
             pregnancyId={pregnancyId}
             appointment={editor}
-            readOnly={readOnly}
+            readOnly={loading || Boolean(error)}
             onBusy={setBusy}
-            close={() => {
-              setEditor(undefined);
-              refresh();
-            }}
+            close={closeEditor}
             done={() => {
-              setEditor(undefined);
+              closeEditor();
               setScope("upcoming");
               setPage(1);
-              refresh();
               notify("방문 일정을 저장했습니다.");
             }}
           />
