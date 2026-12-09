@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { publicExamNotes } from "@/lib/doctor";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useDoctor } from "@/components/doctor/DoctorProvider";
@@ -129,10 +130,10 @@ export default function PatientRecords({
             </div>
             <dl className="grid grid-cols-2 gap-x-8 gap-y-5">
               {schema?.features
-                .filter((feature) => feature.enabled)
+                .filter((feature) => feature.enabled && !feature.input_hidden && selected.feature_values[feature.key] != null)
                 .map((feature) => (
                   <div key={feature.key}>
-                    <dt className="text-xs text-[#879BA6]">{feature.label}</dt>
+                    <dt className="text-xs text-[#879BA6]">{feature.source === "baseline" ? "기본 정보 · " : ""}{feature.label}</dt>
                     <dd className="mt-2 text-sm text-[#496976]">
                       {selected.feature_values[feature.key] ?? "미입력"}
                       {selected.feature_values[feature.key] != null &&
@@ -142,18 +143,19 @@ export default function PatientRecords({
                 ))}
             </dl>
             <h3 className="mt-8 border-t border-[#E7EDF1] pt-6 font-semibold">
-              검진 내용·의료진 메모
+              검진 내용 및 결과
             </h3>
             <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#6F8793]">
-              {selected.notes || "미입력"}
+              {publicExamNotes(selected.notes, selected.test_results) || "미입력"}
             </p>
-            <h3 className="mt-6 font-semibold">검사 결과</h3>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#6F8793]">
-              {selected.test_results || "미입력"}
-            </p>
+            {selected.private_memo && (
+              <section className="mt-6 rounded-xl bg-[#F4F8F9] p-4">
+                <h3 className="font-semibold">내 검진 메모 (비공개)</h3>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-[#6F8793]">{selected.private_memo}</p>
+              </section>
+            )}
             <p className="mt-7 rounded-xl bg-[#F2F7F8] p-4 text-xs text-[#6F8793]">
-              각 버전의 원본은 정정 이력에서 확인할 수 있습니다. 예측 모델은
-              아직 연결되지 않았습니다.
+              검진별 원본과 당시 모델 결과는 정정 이력에서 확인할 수 있습니다.
             </p>
           </Card>
         </div>

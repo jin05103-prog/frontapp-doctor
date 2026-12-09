@@ -210,7 +210,7 @@ export default function DirectoryOverview({
               검진별 측정값과 모델 결과를 기록 조회에서 확인합니다.
             </p>
             <p className="mt-3 text-xs text-[#8297A2]">
-              모델 미연결 · 예측 결과 없음
+              검진에 저장된 연구용 모델 결과를 확인할 수 있습니다.
             </p>
             <Link
               href={`${base}/records`}

@@ -19,7 +19,8 @@ import {
   inputClass,
   LinkButton,
 } from "@/components/doctor/DoctorUI";
-import { findDoctorPatient, todayKST } from "@/lib/doctor";
+import { ExamTitleField } from "@/components/doctor/ExamTitleField";
+import { findDoctorPatient, publicExamNotes, todayKST } from "@/lib/doctor";
 import type {
   DoctorRecordDTO,
   FeatureSchemaDTO,
@@ -41,6 +42,7 @@ function CorrectionEditor({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const publicNotes = publicExamNotes(record.notes, record.test_results);
   const lock = useRef(false);
   const request = useRef<{ payload: string; key: string } | null>(null);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -49,17 +51,20 @@ function CorrectionEditor({
     const data = new FormData(event.currentTarget);
     // 변하지 않은 항목의 key 없음/null/0을 그대로 보존합니다.
     const features = { ...record.feature_values };
-    for (const spec of schema.features.filter((spec) => spec.enabled)) {
+    for (const spec of schema.features.filter((spec) => spec.enabled && !spec.input_hidden && spec.supported_versions.includes(record.feature_schema_version))) {
       const raw = String(data.get(spec.key) ?? "").trim();
       if (raw !== "") features[spec.key] = Number(raw);
       else if (Object.hasOwn(features, spec.key)) features[spec.key] = null;
     }
+    const notes = String(data.get("notes") ?? "").trim();
+    const publicEdited = notes !== publicNotes;
     const values = {
       expected_record_version: record.record_version,
       visit_date: String(data.get("visit_date")),
       title: String(data.get("title")).trim(),
-      notes: String(data.get("notes") ?? "").trim(),
-      test_results: String(data.get("test_results") ?? "").trim(),
+      notes: publicEdited ? notes : record.notes,
+      test_results: publicEdited ? "" : record.test_results,
+      private_memo: String(data.get("private_memo") ?? "").trim(),
       feature_schema_version: record.feature_schema_version,
       features,
       correction_reason: String(data.get("correction_reason")).trim(),
@@ -113,16 +118,7 @@ function CorrectionEditor({
               className={inputClass}
             />
           </label>
-          <label className="space-y-2 text-sm">
-            <span>검진명 *</span>
-            <input
-              name="title"
-              required
-              maxLength={100}
-              defaultValue={record.title}
-              className={inputClass}
-            />
-          </label>
+          <ExamTitleField initialTitle={record.title} />
         </fieldset>
       </Card>
       <Card
@@ -131,23 +127,24 @@ function CorrectionEditor({
       >
         <fieldset disabled={busy} className="grid grid-cols-3 gap-x-6 gap-y-5">
           {schema.features
-            .filter((spec) => spec.enabled)
+            .filter((spec) => spec.enabled && !spec.input_hidden && spec.supported_versions.includes(record.feature_schema_version))
             .map((spec) => (
               <label key={spec.key} className="space-y-2 text-sm">
                 <span>
-                  {spec.label}{" "}
+                  {spec.source === "baseline" ? "기본 정보 · " : ""}{spec.label}{" "}
                   <span className="text-xs text-[#879BA6]">{spec.unit}</span>
                 </span>
                 <input
                   name={spec.key}
                   type="number"
-                  min={spec.minimum}
+                  min={record.feature_schema_version === "draft-v1" ? 0 : spec.minimum}
                   max={spec.maximum}
-                  step={spec.step}
+                  step={spec.step === 1 ? 1 : "any"}
                   defaultValue={record.feature_values[spec.key] ?? ""}
                   placeholder="미입력"
                   className={inputClass}
                 />
+                {spec.note && <span className="block text-xs leading-5 text-[#58727F]">{spec.note}</span>}
               </label>
             ))}
         </fieldset>
@@ -156,25 +153,25 @@ function CorrectionEditor({
           않습니다.
         </p>
       </Card>
-      <Card title="검진 내용·검사 결과">
+      <Card title="검진 내용과 메모">
         <fieldset disabled={busy} className="space-y-5">
           <label className="block space-y-2 text-sm">
-            <span>검진 내용·의료진 메모</span>
+            <span>검진 내용 및 결과 (산모에게 표시)</span>
             <textarea
               name="notes"
               rows={5}
-              maxLength={10000}
-              defaultValue={record.notes}
+              maxLength={20002}
+              defaultValue={publicNotes}
               className={inputClass}
             />
           </label>
           <label className="block space-y-2 text-sm">
-            <span>검사 결과</span>
+            <span>내 검진 메모 (비공개)</span>
             <textarea
-              name="test_results"
+              name="private_memo"
               rows={3}
               maxLength={10000}
-              defaultValue={record.test_results}
+              defaultValue={record.private_memo ?? ""}
               className={inputClass}
             />
           </label>
@@ -182,7 +179,7 @@ function CorrectionEditor({
       </Card>
       <Card title="정정 사유">
         <label className="block space-y-2 text-sm">
-          <span>어떤 내용을 왜 정정했는지 입력하세요. *</span>
+          <span>어떤 내용을 왜 정정했는지 입력하세요. 열람 승인된 의료진도 볼 수 있습니다. *</span>
           <textarea
             name="correction_reason"
             required
@@ -312,7 +309,7 @@ export default function RecordCorrection({
       ) : (
         current.record &&
         current.schema &&
-        (current.record.feature_schema_version !== current.schema.version ? (
+        (!current.schema.features.some((spec) => spec.supported_versions.includes(current.record?.feature_schema_version ?? "")) ? (
           <Card>
             <EmptyState
               title="입력 항목 버전이 달라 정정할 수 없습니다"
