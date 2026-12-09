@@ -19,6 +19,15 @@ export function predictionValue(prediction?: RiskPredictionDTO) {
     : null;
 }
 
+export function predictionStatus(run?: RiskPredictionDTO) {
+  if (run?.result?.reason) return run.result.reason;
+  if (run?.result?.missing?.length) return "미입력 · " + run.result.missing.join(", ");
+  if (run?.status === "FAILED") return "계산 실패";
+  if (run?.status === "PENDING") return "계산 중";
+  if (run?.status === "INSUFFICIENT_DATA") return "입력 부족";
+  return "저장된 예측 없음";
+}
+
 export default function RiskGraph({
   records,
   kind,
@@ -34,6 +43,8 @@ export default function RiskGraph({
     .reverse()
     .map((record) => record.predictions.find((run) => run.risk_kind === kind))
     .find((run) => predictionValue(run) !== null);
+  const selectedRun = records.find((record) => record.id === selectedId)
+    ?.predictions.find((run) => run.risk_kind === kind);
   // 입력·출력 정의와 모델 버전이 다른 결과는 같은 선으로 연결하지 않습니다.
   const points = records
     .map((record, index) => ({
@@ -63,7 +74,7 @@ export default function RiskGraph({
         <span className="text-xs text-[#8297A2]">
           {latest?.model_version
             ? `모델 ${latest.model_version}`
-            : "모델 미연결"}
+            : "예측 결과 없음"}
         </span>
       </div>
       {points.length === 0 ? (
@@ -72,7 +83,7 @@ export default function RiskGraph({
             아직 예측된 결과가 없습니다
           </p>
           <p className="mt-3 text-sm text-[#879BA6]">
-            모델 연결 후 검진별 확률 또는 점수의 변화를 표시합니다.
+            {selectedId ? predictionStatus(selectedRun) : "검진을 저장하면 결과를 확인할 수 있습니다."}
           </p>
         </div>
       ) : (
@@ -146,8 +157,10 @@ export default function RiskGraph({
         <p className="mb-3 text-xs font-medium text-[#58727F]">검진일 선택</p>
         <div className="flex flex-wrap gap-3">
           {records.length ? (
-            records.map((record) => (
-              <button
+            records.map((record) => {
+              const run = record.predictions.find((item) => item.risk_kind === kind);
+              const value = predictionValue(run);
+              return <button
                 key={record.id}
                 type="button"
                 onClick={() => onSelect(record.id)}
@@ -160,8 +173,11 @@ export default function RiskGraph({
                 <span className="mt-1 block text-xs">
                   {record.title} · #{record.id}
                 </span>
-              </button>
-            ))
+                <span className="mt-2 block max-w-54 text-xs leading-5">
+                  {value == null ? predictionStatus(run) : value.toFixed(1) + (run?.output_kind === "PROBABILITY" ? "%" : "점")}
+                </span>
+              </button>;
+            })
           ) : (
             <p className="py-3 text-sm text-[#879BA6]">
               저장된 검진부터 날짜를 선택할 수 있습니다.

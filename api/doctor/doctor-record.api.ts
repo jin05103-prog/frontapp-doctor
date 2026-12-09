@@ -1,8 +1,10 @@
 import { doctorWorkspaceRequest } from "./doctor-patient.api";
 import type {
+  RiskPredictionDTO,
   DoctorRecordCreateDTO,
   DoctorRecordDTO,
   FeatureSchemaDTO,
+  ExamBaselineDTO,
   RiskKind,
   RiskReviewDTO,
   ReviewItem,
@@ -17,6 +19,14 @@ export const getFeatureSchemaApi = (signal?: AbortSignal) =>
     undefined,
     signal,
   );
+export const getExamBaselineApi = (pregnancyId: string, signal?: AbortSignal) =>
+  doctorWorkspaceRequest<ExamBaselineDTO>(
+    `/pregnancies/${encodeURIComponent(pregnancyId)}/exam-baseline`,
+    "GET",
+    undefined,
+    signal,
+  );
+
 export const getRecentRecordsApi = (signal?: AbortSignal) =>
   doctorWorkspaceRequest<{
     limit: number;
@@ -42,11 +52,17 @@ export const createDoctorRecordApi = (
   pregnancyId: string,
   values: DoctorRecordCreateDTO,
 ) =>
-  doctorWorkspaceRequest<{ id: number; prediction_status: "NOT_CONFIGURED" }>(
+  doctorWorkspaceRequest<{ id: number; prediction_status: RiskPredictionDTO["status"] | "PARTIAL" }>(
     `/pregnancies/${encodeURIComponent(pregnancyId)}/records`,
     "POST",
     values,
   );
+export const recalculateRecordRiskApi = (pregnancyId: string, recordId: number) =>
+  doctorWorkspaceRequest<{ id: number; prediction_status: RiskPredictionDTO["status"] | "PARTIAL" }>(
+    `/pregnancies/${encodeURIComponent(pregnancyId)}/records/${recordId}/predictions`,
+    "POST",
+  );
+
 export const saveRiskReviewApi = (
   pregnancyId: string,
   recordId: number,

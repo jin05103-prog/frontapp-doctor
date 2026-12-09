@@ -151,11 +151,11 @@ export default function PatientOverview({
           <NextAppointment pregnancyId={pregnancyId} />
           <Card title="입력값·위험 분석">
             <p className="text-sm leading-7 text-[#6F8793]">
-              검진 날짜를 선택해 측정값과 이전 검진 대비 변화를 확인하고 의료진
+              검진 날짜를 선택해 측정값과 위험도 결과를 확인하고 의료진
               검토 내용을 남깁니다.
             </p>
             <p className="mt-4 text-xs text-[#879BA6]">
-              모델 미연결 · 예측값은 생성하지 않습니다.
+              산모 위험지수와 조산 추정 결과는 연구용입니다.
             </p>
             <Link
               href={`/patients/${pregnancyId}/risks`}

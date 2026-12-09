@@ -11,8 +11,9 @@ import {
 import { Button, EmptyState } from "@/components/doctor/DoctorUI";
 import { findDoctorPatient, doctorDate } from "@/lib/doctor";
 import type { RiskKind } from "@/types/doctor/doctor-record.type";
+import { recalculateRecordRiskApi } from "@/api/doctor/doctor-record.api";
 import usePatientRecords from "../../_components/usePatientRecords";
-import RiskGraph, { predictionValue } from "./RiskGraph";
+import RiskGraph, { predictionStatus, predictionValue } from "./RiskGraph";
 import RiskFeatureTable from "./RiskFeatureTable";
 
 export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
@@ -24,6 +25,8 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
   );
   const [kind, setKind] = useState<RiskKind>("MATERNAL");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [recalculating, setRecalculating] = useState(false);
+  const [actionMessage, setActionMessage] = useState("");
   const search = useSearchParams();
   if (!patient) return <PatientUnavailable />;
   const selected =
@@ -38,6 +41,9 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
     (run) => run.risk_kind === kind,
   );
   const value = predictionValue(prediction);
+  const result = prediction?.result;
+  const deliveryWeeks = result?.predicted_delivery_weeks;
+  const riskLevel = result?.risk_level;
   const previousPrediction = previous?.predictions.find(
     (run) => run.risk_kind === kind,
   );
@@ -50,6 +56,20 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
   const previousValue = comparable ? predictionValue(previousPrediction) : null;
   const delta =
     value != null && previousValue != null ? value - previousValue : null;
+
+  async function recalculate() {
+    if (!selected || recalculating) return;
+    setRecalculating(true);
+    setActionMessage("");
+    try {
+      await recalculateRecordRiskApi(pregnancyId, selected.id);
+      refresh();
+    } catch (cause) {
+      setActionMessage(cause instanceof Error ? cause.message : "다시 계산할 수 없습니다.");
+    } finally {
+      setRecalculating(false);
+    }
+  }
   return (
     <>
       <PatientNavigation patient={patient} />
@@ -117,12 +137,17 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
                   )}
                 </p>
                 <p className="mt-3 text-sm text-[#879BA6]">
-                  {value == null
-                    ? "모델 미연결 · 결과 없음"
-                    : prediction?.output_kind === "PROBABILITY"
-                      ? "예측 확률"
-                      : "위험지수"}
+                  {value == null ? predictionStatus(prediction) : prediction?.output_definition}
                 </p>
+                {result?.reason && !!result.missing?.length && (
+                  <p className="mt-3 text-xs leading-5 text-[#58727F]">미입력 · {result.missing.join(", ")}</p>
+                )}
+                {deliveryWeeks != null && (
+                  <p className="mt-3 text-sm text-[#58727F]">예측 분만 주수 · {deliveryWeeks.toFixed(1)}주</p>
+                )}
+                {riskLevel != null && (
+                  <p className="mt-3 text-sm text-[#58727F]">모델 분류 · {["저위험", "중위험", "고위험"][riskLevel]}</p>
+                )}
                 <dl className="mt-6 space-y-4 border-t border-[#E7EDF1] pt-5 text-xs">
                   <div className="flex justify-between gap-3">
                     <dt className="text-[#879BA6]">이전 결과</dt>
@@ -159,6 +184,14 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
                     </dd>
                   </div>
                 </dl>
+                {patient.status === "active" && selected.feature_schema_version === schema.version && (
+                  <div className="mt-6">
+                    <Button variant="secondary" disabled={recalculating} onClick={() => void recalculate()}>
+                      {recalculating ? "계산 중…" : "이 검진 위험도 다시 계산"}
+                    </Button>
+                    {actionMessage && <p role="alert" className="mt-2 text-sm text-red-700">{actionMessage}</p>}
+                  </div>
+                )}
                 <Link
                   href={`/patients/${pregnancyId}/records?recordId=${selected.id}`}
                   className="mt-6 inline-block text-sm text-[#168B86] underline underline-offset-4"
@@ -168,24 +201,22 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
               </section>
               <RiskFeatureTable
                 features={schema.features.filter((feature) =>
-                  feature.groups.includes(kind),
+                  feature.groups.includes(kind) && feature.supported_versions.includes(selected.feature_schema_version),
                 )}
                 current={selected}
                 previous={previous}
-                prediction={prediction}
               />
             </div>
           ) : (
             <div className="mt-6 rounded-2xl border border-[#E0E8EC] bg-white">
               <EmptyState
                 title="비교할 검진 기록이 없습니다"
-                description="검진을 저장하면 날짜별 입력값과 이전 검진 대비 변화를 확인할 수 있습니다."
+                description="검진을 저장하면 날짜별 측정값과 모델 결과를 확인할 수 있습니다."
               />
             </div>
           )}
           <p className="mt-5 text-xs text-[#92A3AD]">
-            본인이 작성한 최근 100개 검진을 표시합니다. 모델과 출력 정의가
-            확정되면 실제 예측·기여도를 연결합니다.
+            본인이 작성한 최근 100개 검진을 표시합니다. 모델 결과는 연구용 추정이며 NESTEP 진료 데이터에서의 성능은 아직 확인되지 않았습니다.
           </p>
         </>
       )}
