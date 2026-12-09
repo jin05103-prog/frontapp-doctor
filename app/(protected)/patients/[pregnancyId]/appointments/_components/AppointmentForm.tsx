@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
-import { Button, inputClass } from "@/components/doctor/DoctorUI";
+import { Button, Field, inputClass } from "@/components/doctor/DoctorUI";
+import { ExamTitleField } from "@/components/doctor/ExamTitleField";
 import { VisitDateField, VisitTimeField } from "@/components/doctor/VisitDateTimeFields";
 import {
   createAppointmentApi,
@@ -26,7 +27,6 @@ export default function AppointmentForm({
 }) {
   const initialDate = appointment ? appointmentInput(appointment.scheduled_at) : "";
   const maternalVisit = appointment?.created_by_mother === true;
-  const [title, setTitle] = useState(appointment?.title ?? "");
   const [memo, setMemo] = useState(appointment?.memo ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -48,7 +48,7 @@ export default function AppointmentForm({
     setBusy(true);
     onBusy(true);
     setError("");
-    const values = { scheduled_at, title: title.trim(), memo: memo.trim() };
+    const values = { scheduled_at, title: String(fields.get("title") ?? "").trim(), memo: memo.trim() };
     const payload = JSON.stringify(values);
     if (!submission.current || submission.current.payload !== payload)
       submission.current = { payload, key: crypto.randomUUID() };
@@ -89,18 +89,13 @@ export default function AppointmentForm({
         <VisitDateField name="scheduled_date" label="방문 날짜 *" kind="appointment"
           defaultValue={initialDate.slice(0, 10)} readOnly={maternalVisit} />
         <VisitTimeField defaultValue={initialDate.slice(11, 16)} readOnly={maternalVisit} />
-        <label className="space-y-2 text-sm">
-          <span>방문 내용 *</span>
-          <input
-            required
-            maxLength={200}
-            readOnly={maternalVisit}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="예: 정기 산전 검진"
-            className={inputClass}
-          />
-        </label>
+        {maternalVisit ? (
+          <Field label="방문 내용 *">
+            <input name="title" readOnly value={appointment.title} className={inputClass} />
+          </Field>
+        ) : (
+          <ExamTitleField label="방문 내용 *" initialTitle={appointment?.title} maxLength={200} />
+        )}
         <label className="col-span-2 space-y-2 text-sm">
           <span>의료진 메모</span>
           <textarea

@@ -33,3 +33,7 @@ export function pregnancyStatusLabel(patient: DoctorPatient) {
       ? "출산 완료"
       : "임신 종료";
 }
+
+export function publicExamNotes(notes?: string | null, legacyResults?: string | null) {
+  return [notes?.trim(), legacyResults?.trim()].filter(Boolean).join("\n\n");
+}
