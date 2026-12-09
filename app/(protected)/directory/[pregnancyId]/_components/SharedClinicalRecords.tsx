@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { publicExamNotes } from "@/lib/doctor";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -84,9 +85,7 @@ function RecordDetails({
     );
   if (!record || !current.data) return null;
   const specs =
-    current.schema?.version === record.feature_schema_version
-      ? current.schema.features
-      : [];
+    current.schema?.features.filter((spec) => spec.supported_versions.includes(record.feature_schema_version)) ?? [];
   return (
     <Card
       title={record.title}
@@ -113,13 +112,9 @@ function RecordDetails({
           </div>
         ))}
       </dl>
-      <h3 className="mt-7 font-semibold">검진 내용·의료진 메모</h3>
+      <h3 className="mt-7 font-semibold">검진 내용 및 결과</h3>
       <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-[#6F8793]">
-        {record.notes || "미입력"}
-      </p>
-      <h3 className="mt-6 font-semibold">검사 결과</h3>
-      <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-[#6F8793]">
-        {record.test_results || "미입력"}
+        {publicExamNotes(record.notes, record.test_results) || "미입력"}
       </p>
       <div className="mt-7 grid grid-cols-2 gap-5">
         {record.predictions.map((run) => (
@@ -129,16 +124,16 @@ function RecordDetails({
             </h3>
             <p className="mt-3 text-sm">
               {run.status !== "SUCCEEDED"
-                ? "예측 결과 없음"
+                ? run.status === "INSUFFICIENT_DATA" ? "입력 부족 또는 학습 범위 밖" : run.status === "FAILED" ? "예측 계산 실패" : "예측 결과 없음"
                 : run.output_kind === "PROBABILITY" && run.probability !== null
                   ? `${(run.probability * 100).toFixed(1)}%`
                   : run.output_kind === "RISK_INDEX" && run.score_0_100 !== null
-                    ? `${run.score_0_100} / 100`
+                    ? `${run.score_0_100.toFixed(1)} / 100`
                     : "출력 정의 확인 필요"}
             </p>
             {run.model_version && (
               <p className="mt-2 text-xs text-[#8297A2]">
-                모델 {run.model_version}
+                연구용 · 모델 {run.model_version}
               </p>
             )}
           </section>
