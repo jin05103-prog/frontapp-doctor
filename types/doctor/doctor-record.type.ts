@@ -55,6 +55,12 @@ export interface FeatureContributionDTO {
   direction: "increase" | "decrease";
 }
 
+export interface ScoreContributionDTO {
+  key: string;
+  value: number;
+  score_impact_points: number;
+}
+
 export interface RiskPredictionDTO {
   id: number | null;
   record_version: number | null;
@@ -75,7 +81,10 @@ export interface RiskPredictionDTO {
     missing?: string[];
     reason?: string | null;
   } | null;
-  explanation: { items?: FeatureContributionDTO[] } | null;
+  explanation: {
+    items?: FeatureContributionDTO[];
+    score_contributions?: ScoreContributionDTO[];
+  } | null;
 }
 
 export type ReviewItem = "verify_inputs" | "review_context" | "plan_follow_up";

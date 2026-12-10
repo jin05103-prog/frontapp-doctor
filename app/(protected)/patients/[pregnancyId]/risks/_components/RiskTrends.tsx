@@ -15,6 +15,9 @@ import { recalculateRecordRiskApi } from "@/api/doctor/doctor-record.api";
 import usePatientRecords from "../../_components/usePatientRecords";
 import RiskGraph, { predictionStatus, predictionValue } from "./RiskGraph";
 import RiskFeatureTable from "./RiskFeatureTable";
+import RiskScoreContributions from "./RiskScoreContributions";
+
+const MATERNAL_LEVELS = ["저위험", "중위험", "고위험"];
 
 export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
   const { state } = useDoctor();
@@ -117,7 +120,7 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
             onSelect={setSelectedId}
           />
           {selected && schema ? (
-            <div className="mt-6 grid grid-cols-[minmax(220px,0.7fr)_minmax(0,1.7fr)] items-start gap-5">
+            <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(240px,1fr)_minmax(0,2.4fr)]">
               <section className="rounded-2xl border border-[#E0E8EC] bg-white p-6">
                 <h2 className="font-semibold text-[#294451]">
                   선택한 검진 결과
@@ -145,8 +148,11 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
                 {deliveryWeeks != null && (
                   <p className="mt-3 text-sm text-[#58727F]">예측 분만 주수 · {deliveryWeeks.toFixed(1)}주</p>
                 )}
+                {kind === "PRETERM" && prediction?.output_kind === "RISK_INDEX" && value != null && (
+                  <p className="mt-2 text-xs leading-5 text-[#58727F]">예측 분만 주수가 37주보다 짧을수록 높아지는 연구용 상대 점수입니다.</p>
+                )}
                 {riskLevel != null && (
-                  <p className="mt-3 text-sm text-[#58727F]">모델 분류 · {["저위험", "중위험", "고위험"][riskLevel]}</p>
+                  <p className="mt-3 text-sm text-[#58727F]">모델 분류 · {MATERNAL_LEVELS[riskLevel]}</p>
                 )}
                 <dl className="mt-6 space-y-4 border-t border-[#E7EDF1] pt-5 text-xs">
                   <div className="flex justify-between gap-3">
@@ -199,13 +205,21 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
                   원본 검진 기록 보기
                 </Link>
               </section>
-              <RiskFeatureTable
-                features={schema.features.filter((feature) =>
-                  feature.groups.includes(kind) && feature.supported_versions.includes(selected.feature_schema_version),
+              <div className="min-w-0 space-y-5">
+                {prediction?.output_kind === "RISK_INDEX" && value != null && (
+                  <RiskScoreContributions
+                    features={schema.features}
+                    contributions={prediction.explanation?.score_contributions}
+                  />
                 )}
-                current={selected}
-                previous={previous}
-              />
+                <RiskFeatureTable
+                  features={schema.features.filter((feature) =>
+                    feature.supported_versions.includes(selected.feature_schema_version),
+                  )}
+                  current={selected}
+                  previous={previous}
+                />
+              </div>
             </div>
           ) : (
             <div className="mt-6 rounded-2xl border border-[#E0E8EC] bg-white">
