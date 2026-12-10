@@ -92,7 +92,7 @@ export default function PatientList() {
           </thead>
           <tbody className="divide-y divide-[#EDF1F3]">
             {patients.map((patient) => (
-              <tr key={patient.id}>
+              <tr key={patient.id} className="relative hover:bg-[#F4FAF9] focus-within:bg-[#F4FAF9]">
                 <td className="px-6 py-6">
                   <p className="font-semibold">{patient.name}</p>
                   <p className="mt-2 text-xs text-[#8297A2]">
@@ -101,7 +101,18 @@ export default function PatientList() {
                   </p>
                 </td>
                 <td className="px-6">{weekLabel(patient)}</td>
-                <td className="px-6">{doctorDate(patient.dueDate)}</td>
+                <td className="px-6 py-3">
+                  <dl className="space-y-1.5 text-xs">
+                    <div className="flex flex-wrap items-baseline gap-x-2">
+                      <dt className="text-[#58727F]">40주 기준 예정일</dt>
+                      <dd className="whitespace-nowrap tabular-nums">{doctorDate(patient.dueDateAt40Weeks)}</dd>
+                    </div>
+                    <div className="flex flex-wrap items-baseline gap-x-2">
+                      <dt className="text-[#58727F]">예측 분만일</dt>
+                      <dd className="whitespace-nowrap tabular-nums">{doctorDate(patient.predictedDeliveryDate)}</dd>
+                    </div>
+                  </dl>
+                </td>
                 {filter === "ended" && (
                   <td className="px-6">{doctorDate(patient.endedOn ?? "")}</td>
                 )}
@@ -114,14 +125,15 @@ export default function PatientList() {
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <Link
                       href={`/patients/${patient.id}`}
-                      className="text-[#168B86]"
+                      className="text-[#168B86] after:absolute after:inset-0"
+                      aria-label={`${patient.name} 산모 상세 보기`}
                     >
                       상세 보기 →
                     </Link>
                     {patient.status === "active" && (
                       <Link
                         href={`/patients/${patient.id}/appointments?new=1`}
-                        className="font-semibold text-[#168B86] hover:underline"
+                        className="relative z-10 font-semibold text-[#168B86] hover:underline"
                         aria-label={`${patient.name} 방문 일정 등록`}
                       >
                         일정 등록

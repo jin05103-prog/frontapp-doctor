@@ -39,7 +39,7 @@ export default function PatientOverview({
   return (
     <>
       <PatientNavigation patient={patient} />
-      <div className="mb-6 grid gap-5 grid-cols-3">
+      <div className="mb-6 grid gap-5 md:grid-cols-3">
         {[
           {
             label:
@@ -50,8 +50,9 @@ export default function PatientOverview({
             icon: Clock3,
           },
           {
-            label: "출산 예정일",
-            value: doctorDate(patient.dueDate),
+            label: "출산 예정일 (40주 기준)",
+            value: doctorDate(patient.dueDateAt40Weeks),
+            prediction: doctorDate(patient.predictedDeliveryDate),
             icon: CalendarDays,
           },
           {
@@ -65,7 +66,7 @@ export default function PatientOverview({
                   ? doctorDate(latest.visited_at)
                   : "기록 없음",
           },
-        ].map(({ label, value, icon: Icon }) => (
+        ].map(({ label, value, prediction, icon: Icon }) => (
           <section
             key={label}
             className="flex items-center gap-4 rounded-2xl border border-[#E0E8EC] bg-white p-6"
@@ -78,6 +79,12 @@ export default function PatientOverview({
               <p className="mt-3 text-xl font-semibold text-[#35525F]">
                 {value}
               </p>
+              {prediction && (
+                <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-[#58727F]">
+                  <span>예측 분만일</span>
+                  <span className="whitespace-nowrap font-semibold tabular-nums text-[#35525F]">{prediction}</span>
+                </p>
+              )}
             </div>
           </section>
         ))}
