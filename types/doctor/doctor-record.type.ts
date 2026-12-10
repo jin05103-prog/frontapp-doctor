@@ -55,6 +55,12 @@ export interface FeatureContributionDTO {
   direction: "increase" | "decrease";
 }
 
+export interface ScoreContributionDTO {
+  key: string;
+  value: number;
+  score_impact_points: number;
+}
+
 export interface RiskPredictionDTO {
   id: number | null;
   record_version: number | null;
@@ -68,14 +74,21 @@ export interface RiskPredictionDTO {
   probability: number | null;
   score_0_100: number | null;
   predicted_at: string | null;
+  predicted_delivery_date?: string | null;
   result: {
     risk_level?: 0 | 1 | 2;
     class_scores?: number[];
     predicted_delivery_weeks?: number;
+    model_score_0_100?: number;
+    out_of_range?: { key: string; label: string; value: number; min: number; max: number }[];
+    applied_rules?: { description: string; min_risk_level: 0 | 1 | 2 }[];
     missing?: string[];
     reason?: string | null;
   } | null;
-  explanation: { items?: FeatureContributionDTO[] } | null;
+  explanation: {
+    items?: FeatureContributionDTO[];
+    score_contributions?: ScoreContributionDTO[];
+  } | null;
 }
 
 export type ReviewItem = "verify_inputs" | "review_context" | "plan_follow_up";

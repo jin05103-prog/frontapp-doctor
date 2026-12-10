@@ -37,21 +37,29 @@ export default function Dashboard() {
             value: active.length,
             unit: "명",
             icon: UsersRound,
+            href: "/patients",
           },
           {
             label: "수락 대기 중인 요청",
             value: requests.length,
             unit: "건",
             icon: Link2,
+            href: "/patients/connect",
           },
-        ].map(({ label, value, unit, icon: Icon }) => (
+        ].map(({ label, value, unit, icon: Icon, href }) => (
           <section
             key={label}
             className="rounded-2xl border border-[#E1E8EC] bg-white p-7"
           >
             <div className="flex items-center justify-between text-sm text-[#8297A2]">
               {label}
-              <Icon size={20} />
+              <Link
+                href={href}
+                aria-label={`${label} 보기`}
+                className="-m-2 inline-flex rounded-lg p-2 text-[#168B86] hover:bg-[#EDF7F5] focus-visible:outline-2 focus-visible:outline-[#168B86]"
+              >
+                <Icon size={20} aria-hidden="true" />
+              </Link>
             </div>
             <p className="mt-6 text-4xl font-semibold">
               {loading || loadError ? "—" : value}

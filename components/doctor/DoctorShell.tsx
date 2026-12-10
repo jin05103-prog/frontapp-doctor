@@ -43,12 +43,17 @@ export default function DoctorShell({ children }: { children: ReactNode }) {
 
   // 산모 웹에서 요청을 보낸 뒤 의료진 브라우저 탭으로 돌아올 때도 갱신합니다.
   useEffect(() => {
+    let pendingRefresh: number | undefined;
     function refreshOnReturn() {
-      if (document.visibilityState === "visible") refreshConnections();
+      window.clearTimeout(pendingRefresh);
+      if (document.visibilityState === "visible") {
+        pendingRefresh = window.setTimeout(refreshConnections, 100);
+      }
     }
     document.addEventListener("visibilitychange", refreshOnReturn);
     window.addEventListener("focus", refreshOnReturn);
     return () => {
+      window.clearTimeout(pendingRefresh);
       document.removeEventListener("visibilitychange", refreshOnReturn);
       window.removeEventListener("focus", refreshOnReturn);
     };

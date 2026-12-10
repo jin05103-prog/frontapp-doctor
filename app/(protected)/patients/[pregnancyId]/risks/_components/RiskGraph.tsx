@@ -39,12 +39,13 @@ export default function RiskGraph({
   selectedId?: number;
   onSelect: (id: number) => void;
 }) {
-  const latest = [...records]
+  const recent = [...records]
     .reverse()
     .map((record) => record.predictions.find((run) => run.risk_kind === kind))
     .find((run) => predictionValue(run) !== null);
   const selectedRun = records.find((record) => record.id === selectedId)
     ?.predictions.find((run) => run.risk_kind === kind);
+  const latest = predictionValue(selectedRun) === null ? recent : selectedRun;
   // 입력·출력 정의와 모델 버전이 다른 결과는 같은 선으로 연결하지 않습니다.
   const points = records
     .map((record, index) => ({
@@ -62,9 +63,10 @@ export default function RiskGraph({
     )
     .map((point) => ({
       ...point,
-      x: 60 + (point.index / Math.max(records.length - 1, 1)) * 980,
+      x: records.length === 1 ? 550 : 60 + (point.index / (records.length - 1)) * 980,
       y: 170 - (predictionValue(point.run)! / 100) * 140,
     }));
+  const labelInterval = Math.max(1, Math.ceil(points.length / 7));
   return (
     <section className="rounded-2xl border border-[#E0E8EC] bg-white p-6">
       <div className="flex items-center justify-between">
@@ -72,9 +74,9 @@ export default function RiskGraph({
           {kind === "MATERNAL" ? "산모 건강" : "조산 위험"} 예측 추이
         </h2>
         <span className="text-xs text-[#8297A2]">
-          {latest?.model_version
+          {latest?.output_definition ?? (latest?.model_version
             ? `모델 ${latest.model_version}`
-            : "예측 결과 없음"}
+            : "예측 결과 없음")}
         </span>
       </div>
       {points.length === 0 ? (
@@ -120,7 +122,7 @@ export default function RiskGraph({
             stroke="#168B86"
             strokeWidth="3"
           />
-          {points.map((p) => (
+          {points.map((p, index) => (
             <g key={p.record.id}>
               <circle
                 cx={p.x}
@@ -130,25 +132,16 @@ export default function RiskGraph({
                 stroke="#168B86"
                 strokeWidth="3"
               />
-              <text
-                x={p.x}
-                y={p.y - 14}
-                textAnchor="middle"
-                fontSize="13"
-                fill="#168B86"
-              >
-                {predictionValue(p.run)?.toFixed(1)}
-                {p.run?.output_kind === "PROBABILITY" ? "%" : ""}
-              </text>
-              <text
-                x={p.x}
-                y="200"
-                textAnchor="middle"
-                fontSize="12"
-                fill="#8297A2"
-              >
-                {p.record.visited_at.slice(5, 10)}
-              </text>
+              {(index % labelInterval === 0 || p.record.id === selectedId) && (
+                <>
+                  <text x={p.x} y={p.y - 14} textAnchor="middle" fontSize="13" fill="#168B86">
+                    {predictionValue(p.run)?.toFixed(1)}{p.run?.output_kind === "PROBABILITY" ? "%" : ""}
+                  </text>
+                  <text x={p.x} y="200" textAnchor="middle" fontSize="12" fill="#8297A2">
+                    {p.record.visited_at.slice(5, 10)}
+                  </text>
+                </>
+              )}
             </g>
           ))}
         </svg>
