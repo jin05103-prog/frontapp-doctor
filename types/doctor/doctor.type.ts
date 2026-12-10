@@ -19,7 +19,8 @@ export interface DoctorPatient {
   babyName: string;
   weeks: number | null;
   days: number | null;
-  dueDate: string;
+  dueDateAt40Weeks: string;
+  predictedDeliveryDate: string;
   phone: string;
   status: "active" | "ended";
   connection: "approved" | "pending" | "unlinked" | "revoked";

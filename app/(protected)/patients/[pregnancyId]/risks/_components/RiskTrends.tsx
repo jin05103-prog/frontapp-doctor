@@ -169,6 +169,18 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
                 {deliveryWeeks != null && (
                   <p className="mt-3 text-sm text-[#58727F]">예측 분만 주수 · {deliveryWeeks.toFixed(1)}주</p>
                 )}
+                {kind === "PRETERM" && (
+                  <dl className="mt-3 space-y-2 rounded-lg bg-[#F3F7F8] p-3 text-xs">
+                    <div className="flex flex-wrap justify-between gap-x-3">
+                      <dt className="text-[#58727F]">40주 기준 예정일</dt>
+                      <dd className="font-semibold tabular-nums">{doctorDate(patient.dueDateAt40Weeks)}</dd>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-x-3">
+                      <dt className="text-[#58727F]">예측 분만일 (연구용)</dt>
+                      <dd className="font-semibold tabular-nums">{doctorDate(prediction?.predicted_delivery_date ?? "")}</dd>
+                    </div>
+                  </dl>
+                )}
                 {kind === "PRETERM" && prediction?.output_kind === "RISK_INDEX" && value != null && (
                   <p className="mt-2 text-xs leading-5 text-[#58727F]">예측 분만 주수가 37주보다 짧을수록 높아지는 연구용 상대 점수입니다.</p>
                 )}

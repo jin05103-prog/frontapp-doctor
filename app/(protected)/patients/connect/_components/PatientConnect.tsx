@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { Check, X, RefreshCw } from "lucide-react";
+import { ArrowRight, Check, X, RefreshCw } from "lucide-react";
 import { useDoctor } from "@/components/doctor/DoctorProvider";
 import {
   Badge,
@@ -14,7 +15,7 @@ import { decideCareRequestApi } from "@/api/doctor/doctor-patient.api";
 import { doctorDate } from "@/lib/doctor";
 
 export default function PatientConnect() {
-  const { requests, loading, loadError, refreshConnections, notify } =
+  const { requests, loading, refreshing, loadError, refreshConnections, notify } =
     useDoctor();
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -49,7 +50,7 @@ export default function PatientConnect() {
         action={
           <Button
             variant="secondary"
-            disabled={loading || busy !== null}
+            disabled={refreshing || busy !== null}
             onClick={refreshConnections}
           >
             <RefreshCw size={16} />
@@ -88,26 +89,35 @@ export default function PatientConnect() {
             {requests.map((request) => (
               <div
                 key={request.id}
-                className="flex items-center justify-between gap-6 py-6"
+                className="relative flex items-center justify-between gap-6 rounded-lg py-6 hover:bg-[#F4FAF9] focus-within:bg-[#F4FAF9]"
               >
                 <div>
-                  <h2 className="font-semibold">{request.mother_name}</h2>
+                  <h2 className="font-semibold">
+                    <Link
+                      href={`/directory/${request.pregnancy_id}`}
+                      className="inline-flex items-center gap-2 after:absolute after:inset-0"
+                      aria-label={`${request.mother_name} 산모 상세 보기`}
+                    >
+                      {request.mother_name}
+                      <ArrowRight size={14} aria-hidden="true" className="text-[#168B86]" />
+                    </Link>
+                  </h2>
                   <p className="mt-2 text-sm text-[#8297A2]">
                     임신 ID {request.pregnancy_id} · 요청일{" "}
                     {doctorDate(request.requested_at)}
                   </p>
                 </div>
-                <div className="flex gap-3">
+                <div className="relative z-10 flex gap-3">
                   <Button
                     variant="secondary"
-                    disabled={busy !== null || loading}
+                    disabled={busy !== null || refreshing}
                     onClick={() => decide(request.id, "REJECTED")}
                   >
                     <X size={16} />
                     거절
                   </Button>
                   <Button
-                    disabled={busy !== null || loading}
+                    disabled={busy !== null || refreshing}
                     onClick={() => decide(request.id, "APPROVED")}
                   >
                     <Check size={16} />

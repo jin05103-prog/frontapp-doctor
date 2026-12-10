@@ -74,6 +74,7 @@ export interface RiskPredictionDTO {
   probability: number | null;
   score_0_100: number | null;
   predicted_at: string | null;
+  predicted_delivery_date?: string | null;
   result: {
     risk_level?: 0 | 1 | 2;
     class_scores?: number[];

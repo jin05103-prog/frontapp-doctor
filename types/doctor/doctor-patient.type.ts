@@ -7,6 +7,8 @@ export interface DoctorPatientDTO {
   weeks: number | null;
   days: number | null;
   due_date: string | null;
+  due_date_at_40_weeks?: string | null;
+  predicted_delivery_date?: string | null;
   status: "active" | "ended";
   ended_on: string | null;
   pregnancy_status: string;
