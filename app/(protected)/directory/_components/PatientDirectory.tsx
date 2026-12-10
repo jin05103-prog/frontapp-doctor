@@ -193,8 +193,11 @@ export default function PatientDirectory() {
           >
             <ul className="divide-y divide-[#E7EDF1]">
               {current.data.items.map((row) => (
-                <li key={row.pregnancy_id} className="py-6">
-                  <div className="flex items-start justify-between gap-4">
+                <li key={row.pregnancy_id}>
+                  <Link
+                    href={`/directory/${row.pregnancy_id}`}
+                    className="flex items-start justify-between gap-4 rounded-lg py-6 hover:bg-[#F4FAF9] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#168B86]"
+                  >
                     <div>
                       <h3 className="flex flex-wrap items-center gap-2 font-semibold">
                         {row.mother_name}
@@ -243,15 +246,10 @@ export default function PatientDirectory() {
                         검진 기록 {row.record_count ?? 0}건
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 justify-end">
-                      <Link
-                        href={`/directory/${row.pregnancy_id}`}
-                        className="rounded-xl border border-[#CBE2DF] px-5 py-3 text-sm font-semibold text-[#168B86] hover:bg-[#EDF7F5]"
-                      >
-                        자세히 보기
-                      </Link>
-                    </div>
-                  </div>
+                    <span className="shrink-0 rounded-xl border border-[#CBE2DF] px-5 py-3 text-sm font-semibold text-[#168B86]">
+                      자세히 보기
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>

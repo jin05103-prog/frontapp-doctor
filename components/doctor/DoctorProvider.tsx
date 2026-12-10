@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -36,6 +37,7 @@ interface DoctorContextValue {
   state: DoctorWorkspaceState;
   requests: DoctorCareRequestDTO[];
   loading: boolean;
+  refreshing: boolean;
   loadError: string;
   refreshConnections: () => void;
   updateProfile: (profile: DoctorProfile) => void;
@@ -48,7 +50,9 @@ export function DoctorProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(emptyState);
   const [requests, setRequests] = useState<DoctorCareRequestDTO[]>([]);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const loadedDoctorId = useRef<number | null>(null);
   const [revision, setRevision] = useState(0);
   const [notice, setNotice] = useState<{
     message: string;
@@ -73,16 +77,22 @@ export function DoctorProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!doctorId || !verified) return;
     const controller = new AbortController();
+    const initialLoad = loadedDoctorId.current !== doctorId;
     Promise.resolve().then(() => {
       if (!controller.signal.aborted) {
-        setLoading(true);
+        setLoading(initialLoad);
+        setRefreshing(true);
         setLoadError("");
-        setRequests([]);
+        if (initialLoad) {
+          loadedDoctorId.current = null;
+          setRequests([]);
+        }
       }
     });
     getDoctorConnectionsApi(controller.signal)
       .then((result) => {
         if (controller.signal.aborted) return;
+        loadedDoctorId.current = doctorId;
         setRequests(result.requests);
         setState((previous) => ({
           ...previous,
@@ -93,7 +103,8 @@ export function DoctorProvider({ children }: { children: ReactNode }) {
             babyName: patient.baby_names.join(", "),
             weeks: patient.weeks,
             days: patient.days,
-            dueDate: patient.due_date ?? "",
+            dueDateAt40Weeks: patient.due_date_at_40_weeks ?? "",
+            predictedDeliveryDate: patient.predicted_delivery_date ?? "",
             status: patient.status,
             connection: "approved" as const,
             endedOn: patient.ended_on ?? undefined,
@@ -103,19 +114,18 @@ export function DoctorProvider({ children }: { children: ReactNode }) {
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
-          setLoadError(
-            cause instanceof Error
-              ? cause.message
-              : "연결 목록을 불러오지 못했습니다.",
-          );
-          setState((previous) => ({
-            ...emptyState,
-            profile: previous.profile,
-          }));
+          const message = cause instanceof Error
+            ? cause.message
+            : "연결 목록을 불러오지 못했습니다.";
+          if (initialLoad) setLoadError(message);
+          else setNotice({ message, tone: "error" });
         }
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       });
     return () => controller.abort();
   }, [doctorId, verified, revision]);
@@ -145,6 +155,7 @@ export function DoctorProvider({ children }: { children: ReactNode }) {
         state,
         requests,
         loading,
+        refreshing,
         loadError,
         refreshConnections,
         updateProfile,
