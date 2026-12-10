@@ -142,8 +142,29 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
                 <p className="mt-3 text-sm text-[#879BA6]">
                   {value == null ? predictionStatus(prediction) : prediction?.output_definition}
                 </p>
-                {result?.reason && !!result.missing?.length && (
+                {(value != null || result?.reason) && !!result?.missing?.length && (
                   <p className="mt-3 text-xs leading-5 text-[#58727F]">미입력 · {result.missing.join(", ")}</p>
+                )}
+                {!!result?.out_of_range?.length && (
+                  <div className="mt-3 text-xs leading-5 text-[#58727F]">
+                    <p className="font-semibold text-[#294451]">모델 학습 범위 밖 입력</p>
+                    <ul className="mt-1 space-y-1">
+                      {result.out_of_range.map(({ key, label, value, min, max }) => (
+                        <li key={key}>{label} {value} (학습 범위 {min}–{max})</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {!!result?.applied_rules?.length && (
+                  <div className="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-[#63462F]">
+                    <p className="font-semibold">모델에 설정된 보정 규칙</p>
+                    {result.model_score_0_100 != null && (
+                      <p>규칙 적용 전 모델 점수 {result.model_score_0_100.toFixed(1)}점</p>
+                    )}
+                    <ul className="mt-1 space-y-1">
+                      {result.applied_rules.map(({ description }, index) => <li key={index}>{description}</li>)}
+                    </ul>
+                  </div>
                 )}
                 {deliveryWeeks != null && (
                   <p className="mt-3 text-sm text-[#58727F]">예측 분만 주수 · {deliveryWeeks.toFixed(1)}주</p>

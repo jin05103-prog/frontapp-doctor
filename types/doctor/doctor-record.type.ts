@@ -78,6 +78,9 @@ export interface RiskPredictionDTO {
     risk_level?: 0 | 1 | 2;
     class_scores?: number[];
     predicted_delivery_weeks?: number;
+    model_score_0_100?: number;
+    out_of_range?: { key: string; label: string; value: number; min: number; max: number }[];
+    applied_rules?: { description: string; min_risk_level: 0 | 1 | 2 }[];
     missing?: string[];
     reason?: string | null;
   } | null;
