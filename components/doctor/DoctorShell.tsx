@@ -93,11 +93,9 @@ export default function DoctorShell({ children }: { children: ReactNode }) {
             ? "검진 입력"
             : pathname.includes("/risks")
               ? "위험도 추이"
-              : pathname.includes("/end-request")
-                ? "임신 종료"
-                : pathname.includes("/records")
-                  ? "기록 조회"
-                  : links.find((item) => item.href === active)?.label;
+              : pathname.includes("/records")
+                ? "기록 조회"
+                : links.find((item) => item.href === active)?.label;
 
   if (state.profile.verification !== "verified")
     return (
