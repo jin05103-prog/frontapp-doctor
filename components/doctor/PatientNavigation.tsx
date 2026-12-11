@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { DoctorPatient } from "@/types/doctor/doctor.type";
 import { weekLabel } from "@/lib/doctor";
 import { Badge, PageHeader, LinkButton, EmptyState } from "./DoctorUI";
@@ -16,9 +16,7 @@ export function PatientNavigation({ patient }: { patient: DoctorPatient }) {
       ? "risks"
       : pathname.includes("/records")
         ? "records"
-        : pathname.includes("/end-request")
-          ? "end-request"
-          : "overview";
+        : "overview";
   return (
     <>
       <PageHeader
@@ -61,13 +59,6 @@ export function PatientNavigation({ patient }: { patient: DoctorPatient }) {
             {tab.label}
           </Link>
         ))}
-        <Link
-          href={`${base}/end-request`}
-          className="ml-auto inline-flex items-center gap-1 pb-4 text-xs text-[#9AA8AF]"
-        >
-          {patient.status === "ended" ? "종료 이력" : "임신 종료 요청"}
-          <ArrowUpRight size={12} />
-        </Link>
       </nav>
     </>
   );
