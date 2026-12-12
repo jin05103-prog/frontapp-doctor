@@ -23,6 +23,7 @@ import type {
 import type { FeatureSchemaDTO } from "@/types/doctor/doctor-record.type";
 import { DoctorAuthError } from "@/api/auth/doctor-auth.api";
 
+// 목록과 상세 데이터는 별도 조회합니다. 상세가 로드되기 전에는 목록을 그대로 사용할 수 있습니다.
 function RecordDetails({
   pregnancyId,
   recordId,

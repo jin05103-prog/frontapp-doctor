@@ -99,6 +99,7 @@ export function DoctorProvider({ children }: { children: ReactNode }) {
           patients: result.patients.map((patient) => ({
             id: String(patient.pregnancy_id),
             name: patient.mother_name,
+            birthDate: patient.mother_birth_date ?? "",
             phone: patient.mother_phone,
             babyName: patient.baby_names.join(", "),
             weeks: patient.weeks,

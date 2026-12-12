@@ -119,6 +119,7 @@ export default function ExamForm({ pregnancyId }: { pregnancyId: string }) {
   }>();
   const [baselineEdits, setBaselineEdits] = useState<Record<string, string>>({});
   const [baselineRevision, setBaselineRevision] = useState(0);
+  // 다른 임신이나 재조회 전의 기본 정보는 현재 폼의 초기값으로 사용하지 않습니다.
   const baselineKey = [pregnancyId, baselineRevision].join(":");
   const baselineState = baselineRequest?.key === baselineKey ? baselineRequest : undefined;
   const baseline = baselineState?.data;
@@ -130,6 +131,7 @@ export default function ExamForm({ pregnancyId }: { pregnancyId: string }) {
   const [busy, setBusy] = useState(false);
   const [includeAppointment, setIncludeAppointment] = useState(false);
   const lock = useRef(false);
+  // 저장 응답이 끊겨도 같은 입력의 재시도에는 같은 제출 키를 보냅니다.
   const lastSubmission = useRef<{ fingerprint: string; key: string } | null>(
     null,
   );

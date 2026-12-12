@@ -34,6 +34,7 @@ const reviewLabels: Record<string, string> = {
   review_context: "추가 확인 사항 검토",
   plan_follow_up: "추적 계획 기록",
 };
+// 이력은 실행 당시의 출력 형태를 따릅니다. 이전 확률 결과를 현재 거리 점수로 바꾸지 않습니다.
 function output(run: RiskPredictionDTO) {
   if (run.status !== "SUCCEEDED") return "결과 없음";
   if (run.output_kind === "PROBABILITY" && run.probability !== null)

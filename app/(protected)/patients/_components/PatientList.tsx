@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Search } from "lucide-react";
 import { useDoctor } from "@/components/doctor/DoctorProvider";
 import {
   Badge,
+  Field,
   EmptyState,
   inputClass,
   LinkButton,
@@ -17,9 +17,11 @@ export default function PatientList() {
   const { state, loading, loadError } = useDoctor();
   const [filter, setFilter] = useState<"active" | "ended">("active");
   const [query, setQuery] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const patients = state.patients.filter(
     (patient) =>
       patient.status === filter &&
+      (!birthDate || patient.birthDate === birthDate) &&
       `${patient.name} ${patient.babyName} ${patient.id}`
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -60,18 +62,18 @@ export default function PatientList() {
             </button>
           ))}
         </div>
-        <div className="relative m-6 max-w-md">
-          <Search
-            size={17}
-            className="absolute top-3.5 left-3.5 text-[#A4B4BD]"
-          />
-          <input
-            aria-label="산모 검색"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="이름, 태명 또는 임신 ID 검색"
-            className={`${inputClass} pl-10`}
-          />
+        <div className="m-6 flex flex-wrap items-end gap-4">
+          <Field label="산모 이름·태명·임신 ID">
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="이름, 태명 또는 임신 ID 검색"
+              className={`${inputClass} min-w-64`}
+            />
+          </Field>
+          <Field label="생년월일">
+            <input type="date" value={birthDate} onChange={(event) => setBirthDate(event.target.value)} className={inputClass} />
+          </Field>
         </div>
         <table className="w-full text-left text-sm">
           <thead className="border-y border-[#EDF1F3] bg-[#FAFBFC] text-xs text-[#8297A2]">
@@ -82,7 +84,7 @@ export default function PatientList() {
                 "출산 예정일",
                 ...(filter === "ended" ? ["종료일"] : []),
                 "임신 상태",
-                "관리",
+                ...(filter === "active" ? ["관리"] : []),
               ].map((label) => (
                 <th key={label} className="px-6 py-4 font-medium">
                   {label}
@@ -94,10 +96,17 @@ export default function PatientList() {
             {patients.map((patient) => (
               <tr key={patient.id} className="relative hover:bg-[#F4FAF9] focus-within:bg-[#F4FAF9]">
                 <td className="px-6 py-6">
-                  <p className="font-semibold">{patient.name}</p>
+                  <Link
+                    href={`/patients/${patient.id}`}
+                    className="font-semibold hover:text-teal-800 after:absolute after:inset-0"
+                    aria-label={`${patient.name} 산모 상세 보기`}
+                  >
+                    {patient.name}
+                  </Link>
                   <p className="mt-2 text-xs text-[#8297A2]">
                     임신 ID {patient.id}
                     {patient.babyName && ` · ${patient.babyName}`}
+                    {patient.birthDate && ` · ${doctorDate(patient.birthDate)}`}
                   </p>
                 </td>
                 <td className="px-6">{weekLabel(patient)}</td>
@@ -121,16 +130,9 @@ export default function PatientList() {
                     {pregnancyStatusLabel(patient)}
                   </Badge>
                 </td>
-                <td className="px-6">
+                {patient.status === "active" && <td className="px-6">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <Link
-                      href={`/patients/${patient.id}`}
-                      className="text-[#168B86] after:absolute after:inset-0"
-                      aria-label={`${patient.name} 산모 상세 보기`}
-                    >
-                      상세 보기 →
-                    </Link>
-                    {patient.status === "active" && (
+                    {/* 상세 링크가 행 전체를 덮으므로 일정 버튼은 별도 클릭 영역을 유지합니다. */}
                       <Link
                         href={`/patients/${patient.id}/appointments?new=1`}
                         className="relative z-10 font-semibold text-[#168B86] hover:underline"
@@ -138,9 +140,8 @@ export default function PatientList() {
                       >
                         일정 등록
                       </Link>
-                    )}
                   </div>
-                </td>
+                </td>}
               </tr>
             ))}
           </tbody>
@@ -154,7 +155,7 @@ export default function PatientList() {
           patients.length === 0 && (
             <EmptyState
               title={
-                query ? "검색 결과가 없습니다" : "해당 상태의 산모가 없습니다"
+                query || birthDate ? "검색 결과가 없습니다" : "해당 상태의 산모가 없습니다"
               }
               description="수락한 임신만 담당 목록에 표시됩니다."
             />

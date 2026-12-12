@@ -76,6 +76,7 @@ function CorrectionEditor({
     setBusy(true);
     setError("");
     try {
+      // 같은 검진 ID에 새 버전을 저장하고 이전 기록은 정정 이력에서 확인합니다.
       const saved = await correctDoctorRecordApi(
         pregnancyId,
         String(record.id),

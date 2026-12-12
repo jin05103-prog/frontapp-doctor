@@ -11,10 +11,14 @@ const base = (id: string) => `/directory/${encodeURIComponent(id)}`;
 export const searchPatientsApi = (
   {
     query,
+    birthDate,
+    excludeManaged,
     pregnancyStatus,
     page,
   }: {
     query: string;
+    birthDate?: string;
+    excludeManaged?: boolean;
     pregnancyStatus: DirectoryPregnancyStatus | "";
     page: number;
   },
@@ -22,6 +26,8 @@ export const searchPatientsApi = (
 ) => {
   const params = new URLSearchParams({ page: String(page), page_size: "10" });
   if (query) params.set("query", query);
+  if (birthDate) params.set("birth_date", birthDate);
+  if (excludeManaged) params.set("exclude_managed", "true");
   if (pregnancyStatus) params.set("pregnancy_status", pregnancyStatus);
   return request<DirectoryResult>(
     `/directory?${params}`,
