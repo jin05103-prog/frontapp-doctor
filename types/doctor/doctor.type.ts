@@ -16,6 +16,7 @@ export interface DoctorProfile {
 export interface DoctorPatient {
   id: string;
   name: string;
+  birthDate: string;
   babyName: string;
   weeks: number | null;
   days: number | null;

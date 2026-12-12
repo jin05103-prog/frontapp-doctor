@@ -27,6 +27,7 @@ export default function usePatientRecords(
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
+    // 검진 값과 필드 정의를 같은 응답 묶음으로 갱신해 구형 기록도 올바른 단위로 표시합니다.
     Promise.all([
       getDoctorRecordsApi(pregnancyId, controller.signal),
       getFeatureSchemaApi(controller.signal),

@@ -10,6 +10,7 @@ export function findDoctorPatient(
   return state.patients.find((patient) => patient.id === id);
 }
 
+// 날짜 전용 문자열과 KST 기준 ISO 문자열을 날짜 그대로 표시합니다. 브라우저 타임존으로 재변환하지 않습니다.
 export function doctorDate(value: string) {
   return value ? value.slice(0, 10).replaceAll("-", ".") : "—";
 }

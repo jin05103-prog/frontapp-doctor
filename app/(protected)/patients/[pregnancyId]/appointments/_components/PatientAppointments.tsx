@@ -50,6 +50,7 @@ export default function PatientAppointments({
       refresh();
     }
   }
+  // 취소 요청에는 현재 예약의 버전을 사용해 이미 변경된 예약을 덮어쓰지 않습니다.
   async function cancel(row: DoctorAppointment) {
     if (lock.current || readOnly) return;
     lock.current = true;

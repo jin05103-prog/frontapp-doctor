@@ -16,8 +16,7 @@ import usePatientRecords from "../../_components/usePatientRecords";
 import RiskGraph, { predictionStatus, predictionValue } from "./RiskGraph";
 import RiskFeatureTable from "./RiskFeatureTable";
 import RiskScoreContributions from "./RiskScoreContributions";
-
-const MATERNAL_LEVELS = ["저위험", "중위험", "고위험"];
+import { isPretermDistanceScore, pretermMaeByModel, riskTone } from "@/lib/doctor-risk";
 
 export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
   const { state } = useDoctor();
@@ -46,7 +45,8 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
   const value = predictionValue(prediction);
   const result = prediction?.result;
   const deliveryWeeks = result?.predicted_delivery_weeks;
-  const riskLevel = result?.risk_level;
+  const tone = riskTone(prediction);
+  const mae = pretermMaeByModel[prediction?.model_version ?? ""];
   const previousPrediction = previous?.predictions.find(
     (run) => run.risk_kind === kind,
   );
@@ -129,7 +129,8 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
                   {doctorDate(selected.visited_at)}
                 </p>
                 <p className="mt-2 text-sm text-[#58727F]">{selected.title}</p>
-                <p className="mt-7 text-4xl font-semibold text-[#168B86]">
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                <p className="text-4xl font-semibold tabular-nums text-slate-800" style={{ color: tone?.color }}>
                   {value == null ? "—" : value.toFixed(1)}
                   {value != null && (
                     <span className="ml-2 text-sm font-normal">
@@ -139,6 +140,8 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
                     </span>
                   )}
                 </p>
+                {tone && <span className={`rounded-md border px-3 py-1 text-sm font-semibold ${tone.badge}`}>{tone.label}</span>}
+                </div>
                 <p className="mt-3 text-sm text-[#879BA6]">
                   {value == null ? predictionStatus(prediction) : prediction?.output_definition}
                 </p>
@@ -181,11 +184,11 @@ export default function RiskTrends({ pregnancyId }: { pregnancyId: string }) {
                     </div>
                   </dl>
                 )}
-                {kind === "PRETERM" && prediction?.output_kind === "RISK_INDEX" && value != null && (
-                  <p className="mt-2 text-xs leading-5 text-[#58727F]">예측 분만 주수가 37주보다 짧을수록 높아지는 연구용 상대 점수입니다.</p>
-                )}
-                {riskLevel != null && (
-                  <p className="mt-3 text-sm text-[#58727F]">모델 분류 · {MATERNAL_LEVELS[riskLevel]}</p>
+                {isPretermDistanceScore(prediction) && value != null && (
+                  <p className="mt-2 text-xs leading-5 text-slate-700">
+                    연구용 표시 구간입니다. 37주 미만은 위험, 37~38주는 주의, 38주 초과는 안전으로 표시합니다.
+                    {mae != null && ` 테스트 데이터 평균 절대오차는 ${mae.toFixed(2)}주였습니다.`}
+                  </p>
                 )}
                 <dl className="mt-6 space-y-4 border-t border-[#E7EDF1] pt-5 text-xs">
                   <div className="flex justify-between gap-3">

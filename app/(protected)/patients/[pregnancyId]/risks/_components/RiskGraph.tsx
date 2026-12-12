@@ -3,6 +3,14 @@ import type {
   RiskKind,
   RiskPredictionDTO,
 } from "@/types/doctor/doctor-record.type";
+import { isPretermDistanceScore, pretermBands, riskTone, riskTones } from "@/lib/doctor-risk";
+
+const graphY = (value: number) => 170 - value * 1.4;
+const pretermLegend = [
+  { tone: riskTones.low, range: `약 ${pretermBands.watch.toFixed(1)}점 미만` },
+  { tone: riskTones.watch, range: `약 ${pretermBands.watch.toFixed(1)}~50.0점` },
+  { tone: riskTones.high, range: "50.0점 초과" },
+];
 
 export function predictionValue(prediction?: RiskPredictionDTO) {
   if (prediction?.status !== "SUCCEEDED") return null;
@@ -64,12 +72,19 @@ export default function RiskGraph({
     .map((point) => ({
       ...point,
       x: records.length === 1 ? 550 : 60 + (point.index / (records.length - 1)) * 980,
-      y: 170 - (predictionValue(point.run)! / 100) * 140,
+      y: graphY(predictionValue(point.run)!),
+      tone: riskTone(point.run),
     }));
   const labelInterval = Math.max(1, Math.ceil(points.length / 7));
+  const legend = isPretermDistanceScore(latest)
+    ? pretermLegend.map(({ tone, range }) => ({ tone, label: tone.label, range }))
+    : kind === "MATERNAL" && points.some((point) => point.tone)
+      ? Object.values(riskTones).map((tone) => ({ tone, label: tone.maternalLabel, range: "" }))
+      : [];
+  const selectedPoint = points.find((p) => p.record.id === selectedId);
   return (
     <section className="rounded-2xl border border-[#E0E8EC] bg-white p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold text-[#294451]">
           {kind === "MATERNAL" ? "산모 건강" : "조산 위험"} 예측 추이
         </h2>
@@ -79,6 +94,17 @@ export default function RiskGraph({
             : "예측 결과 없음")}
         </span>
       </div>
+      {legend.length > 0 && (
+        <ul aria-label="위험도 범례" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
+          {legend.map(({ tone, label, range }) => (
+            <li key={label} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="size-1.5 rounded-full" style={{ backgroundColor: tone.color }} />
+              <span className="font-medium text-slate-700">{label}</span>
+              {range && <span>{range}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
       {points.length === 0 ? (
         <div className="mt-5 flex min-h-48 flex-col items-center justify-center rounded-xl bg-[#F7FAFB] text-center">
           <p className="font-medium text-[#58727F]">
@@ -116,34 +142,36 @@ export default function RiskGraph({
               </text>
             </g>
           ))}
+          {selectedPoint && (
+            <line x1={selectedPoint.x} x2={selectedPoint.x} y1="28" y2="181" stroke="#78969B" strokeDasharray="3 4" strokeWidth="1" />
+          )}
           <polyline
             points={points.map((p) => `${p.x},${p.y}`).join(" ")}
             fill="none"
-            stroke="#168B86"
-            strokeWidth="3"
+            stroke="#8B9EA6"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
           />
-          {points.map((p, index) => (
-            <g key={p.record.id}>
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={p.record.id === selectedId ? 7 : 5}
-                fill="white"
-                stroke="#168B86"
-                strokeWidth="3"
-              />
-              {(index % labelInterval === 0 || p.record.id === selectedId) && (
-                <>
-                  <text x={p.x} y={p.y - 14} textAnchor="middle" fontSize="13" fill="#168B86">
-                    {predictionValue(p.run)?.toFixed(1)}{p.run?.output_kind === "PROBABILITY" ? "%" : ""}
-                  </text>
-                  <text x={p.x} y="200" textAnchor="middle" fontSize="12" fill="#8297A2">
-                    {p.record.visited_at.slice(5, 10)}
-                  </text>
-                </>
-              )}
-            </g>
-          ))}
+          {points.map((p, index) => {
+            const selected = p.record.id === selectedId;
+            const color = p.tone?.color ?? "#475569";
+            return (
+              <g key={p.record.id}>
+                <circle cx={p.x} cy={p.y} r={selected ? 5 : 3.75} fill={color} stroke="white" strokeWidth="1.25" />
+                {(index % labelInterval === 0 || selected) && (
+                  <>
+                    <text x={p.x} y={p.y - 11} textAnchor="middle" fontSize={selected ? 14 : 12} fontWeight={selected ? 650 : 500} fill={selected ? color : "#475569"}>
+                      {predictionValue(p.run)?.toFixed(1)}{p.run?.output_kind === "PROBABILITY" ? "%" : ""}
+                    </text>
+                    {selected && <rect x={p.x - 23} y="185" width="46" height="21" rx="5" fill="#EAF3F2" />}
+                    <text x={p.x} y="199" textAnchor="middle" fontSize="12" fontWeight={selected ? 650 : 400} fill={selected ? "#17645D" : "#475569"}>
+                      {p.record.visited_at.slice(5, 10)}
+                    </text>
+                  </>
+                )}
+              </g>
+            );
+          })}
         </svg>
       )}
       <div className="mt-5 border-t border-[#E8EEF1] pt-4">
@@ -153,21 +181,24 @@ export default function RiskGraph({
             records.map((record) => {
               const run = record.predictions.find((item) => item.risk_kind === kind);
               const value = predictionValue(run);
+              const tone = riskTone(run);
               return <button
                 key={record.id}
                 type="button"
                 onClick={() => onSelect(record.id)}
                 aria-pressed={record.id === selectedId}
-                className={`rounded-xl border px-4 py-3 text-left text-sm ${record.id === selectedId ? "border-[#168B86] bg-[#E7F5F1] text-[#168B86]" : "border-[#DFE8EC] text-[#6F8793]"}`}
+                className={`rounded-xl border px-4 py-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${record.id === selectedId ? "border-teal-600/65 bg-teal-50/60 text-slate-900" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
               >
                 <span className="block font-semibold">
                   {record.visited_at.slice(0, 10).replaceAll("-", ".")}
+                  {record.id === selectedId && <span className="ml-2 text-xs text-teal-800">선택됨</span>}
                 </span>
                 <span className="mt-1 block text-xs">
                   {record.title} · #{record.id}
                 </span>
                 <span className="mt-2 block max-w-54 text-xs leading-5">
                   {value == null ? predictionStatus(run) : value.toFixed(1) + (run?.output_kind === "PROBABILITY" ? "%" : "점")}
+                  {tone && <span className={`ml-2 rounded-md border px-1.5 py-0.5 font-semibold ${tone.badge}`}>{tone.label}</span>}
                 </span>
               </button>;
             })

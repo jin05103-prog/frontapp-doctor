@@ -57,6 +57,8 @@ export interface FeatureContributionDTO {
 
 export interface ScoreContributionDTO {
   key: string;
+  label?: string;
+  unit?: string;
   value: number;
   score_impact_points: number;
 }

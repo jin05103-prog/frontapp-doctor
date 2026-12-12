@@ -2,6 +2,7 @@
 export interface DoctorPatientDTO {
   pregnancy_id: number;
   mother_name: string;
+  mother_birth_date?: string | null;
   mother_phone: string;
   baby_names: string[];
   weeks: number | null;
